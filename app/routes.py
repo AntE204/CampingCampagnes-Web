@@ -1,7 +1,7 @@
 from app import app
-from flask import render_template, session, url_for, redirect, abort
+from flask import render_template, session, url_for, redirect, abort, flash
 from .forms import InscriptionForm, ConnexionForm, ProfilForm
-from .help import is_logged, is_animateur
+from .help import is_logged, is_animateur, mdp_securise
 from .db import DB
 
 @app.route("/")
@@ -12,7 +12,7 @@ def index():
 def inscription():
     if is_logged(session):
         return redirect(url_for("index"))
-    
+
     form = InscriptionForm()
     popup = None
 
@@ -27,35 +27,44 @@ def inscription():
         code_postal = form.code_postal.data
         tel = form.tel.data
 
-        popup = {
-            "message": "TODO",
-            "type": "warning"
-        }
+        if mdp != mdp_confirm:
+            popup = {
+                "message": "Les mots de passe ne coïncident pas.",
+                "type": "danger"
+            }
 
-        # TODO verif du mdp (même mdp que confirm, règle de sécu)
-        # TODO insérer en DB, check si email existe déjà
+        elif not mdp_securise(mdp):
+            popup = {
+                "message": "Le mot de passe doit contenir 1 majuscule, 1 minuscule, 1 chiffre, 1 caractère spécial et au moins 12 caractères.",
+                "type": "danger"
+            }
 
-        res = DB.inscription(nom, prenom, email, mdp, ville, rue, code_postal, tel)
+        else:
+            popup = DB.inscription(nom, prenom, email, mdp, ville, rue, code_postal, tel)
+            flash(popup)
+            return redirect(url_for("connexion"))
 
     return render_template("inscription.html", form=form, popup=popup)
 
 @app.route("/connexion", methods=["GET", "POST"])
 def connexion():
     form = ConnexionForm()
-    popup = None
 
+    # POST
     if form.validate_on_submit():
         email = form.email.data
         mdp = form.mdp.data
 
-        popup = {
-            "message": "TODO",
-            "type": "warning"
-        }
+        res = DB.connexion(email, mdp)
 
-        # TODO check les creds avec DB
+        # Creds invalides
+        if res.get("id") is None:
+            return render_template("connexion.html", form=form, popup=res)
 
-    return render_template("connexion.html", form=form, popup=popup)
+        return redirect(url_for("index"))
+
+    # GET
+    return render_template("connexion.html", form=form, popup=None)
 
 @app.route("/profil", methods=["GET", "POST"])
 def profil():

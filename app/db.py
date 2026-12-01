@@ -23,6 +23,7 @@ class DB:
             database=database
         )
 
+    @staticmethod
     def check_email_used(email: str) -> bool:
         connection : Base = DB.get_db()
         cursor = connection.cursor(dictionary=True)
@@ -34,12 +35,15 @@ class DB:
         connection.close()
         return res
 
+    @staticmethod
     def password_hash(mdpClair: str)-> str:
         return bcrypt.hashpw(mdpClair.encode(), bcrypt.gensalt())
 
+    @staticmethod
     def password_verify(mdpClair:str, mdpHash:str)->bool:
         return bcrypt.checkpw(mdpClair.encode(), mdpHash.encode())
 
+    @staticmethod
     def inscription(nom: str, prenom: str, mail:str, password: str, ville: str, rue: str, code_postal: str, tel: str) -> dict[str, str]:
         if(DB.check_email_used(mail)):
             return {
@@ -72,13 +76,14 @@ class DB:
         
         return message
 
+    @staticmethod
     def connexion(email:str, mdpClair:str) -> dict[str, str] | dict[str, str | int]:
         connection: Base = DB.get_db()
         cursor = connection.cursor(dictionary=True)
         recupHash = "SELECT motDePasse FROM utilisateur WHERE mail=%s"
         cursor.execute(recupHash, (email,))
-        mdpHash=cursor.fetchone()["motDePasse"]
-        if mdpHash is None or (not DB.password_verify(mdpClair, mdpHash)):
+        mdpHash=cursor.fetchone()
+        if mdpHash is None or (not DB.password_verify(mdpClair, mdpHash["motDePasse"])):
             message = {
                 "message": "Email et/ou mot de passe incorrects",
                 "type": "danger" 
