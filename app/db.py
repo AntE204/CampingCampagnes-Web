@@ -53,7 +53,7 @@ class DB:
         passwordHash= DB.password_hash(password)
         inser = "INSERT INTO utilisateur (nom, prenom, mail, motDePasse, ville, rue, codePostal, telephone) VALUES (%s, %s, %s, %s, %s, %s, %s, %s)"
         try:
-            params=(nom, prenom, passwordHash, ville, rue, code_postal, tel)
+            params=(nom, prenom, mail, passwordHash, ville, rue, code_postal, tel)
             cursor.execute(inser, params)
             #connection.commit()
             message = {
@@ -71,3 +71,21 @@ class DB:
             connection.close()
         
         return message
+
+    def connexion(email:str, mdpClair:str) -> dict[str, str] | dict[str, str | int]:
+        connection: Base = DB.get_db()
+        cursor = connection.cursor(dictionary=True)
+        recupHash = "SELECT motDePasse FROM utilisateur WHERE mail=%s"
+        cursor.execute(recupHash, (email,))
+        mdpHash=cursor.fetchone()["motDePasse"]
+        if mdpHash is None or (not DB.password_verify(mdpClair, mdpHash)):
+            message = {
+                "message": "Email et/ou mot de passe incorrects",
+                "type": "danger" 
+            }
+            return message
+        
+        recupInfos = "SELECT * FROM utilisateur WHERE mail=%s"
+        cursor.execute(recupInfos, (email,))
+        infos=cursor.fetchone()
+        return infos
