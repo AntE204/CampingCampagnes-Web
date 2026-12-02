@@ -6,7 +6,9 @@ from .db import DB
 
 @app.route("/")
 def index():
-    return render_template("index.html")
+    logged = is_logged(session)
+    animateur = is_animateur(session)
+    return render_template("index.html", is_logged=logged, is_animateur=animateur)
 
 @app.route("/inscription", methods=["GET", "POST"])
 def inscription():
@@ -44,11 +46,16 @@ def inscription():
             flash(popup)
             return redirect(url_for("connexion"))
 
-    return render_template("inscription.html", form=form, popup=popup)
+    logged = is_logged(session)
+    animateur = is_animateur(session)
+    return render_template("inscription.html", form=form, popup=popup, is_logged=logged, is_animateur=animateur)
 
 @app.route("/connexion", methods=["GET", "POST"])
 def connexion():
+    global session
     form = ConnexionForm()
+    logged = is_logged(session)
+    animateur = is_animateur(session)
 
     # POST
     if form.validate_on_submit():
@@ -59,12 +66,17 @@ def connexion():
 
         # Creds invalides
         if res.get("id") is None:
-            return render_template("connexion.html", form=form, popup=res)
+            flash(res)
+            return redirect(url_for("connexion"))
+
+        # Copie des valeurs du res à session
+        for key in ("id", "nom", "prenom", "mail", "ville", "rue", "codePostal", "telephone", "permission"):
+            session[key] = res[key]
 
         return redirect(url_for("index"))
 
     # GET
-    return render_template("connexion.html", form=form, popup=None)
+    return render_template("connexion.html", form=form, popup=None, is_logged=logged, is_animateur=animateur)
 
 @app.route("/profil", methods=["GET", "POST"])
 def profil():
@@ -72,17 +84,6 @@ def profil():
         return redirect(url_for("connexion"))
 
     form = ProfilForm()
-    popup = None
-
-    # TODO récupération des infos en DB
-    form.nom.data = "nom"
-    form.prenom.data = "prénom"
-    form.email.data = "email@ok.com"
-    form.ville.data = "ville"
-    form.rue.data = "rue"
-    form.code_postal.data = "0550002D"
-    form.tel.data = "06 07 08 09 10"
-    form.role.data = "administrateur"
 
     if form.validate_on_submit():
         nom = form.nom.data
@@ -92,14 +93,33 @@ def profil():
         code_postal = form.code_postal.data
         tel = form.tel.data
 
-        # TODO modif du profil en DB
+        DB.updateProfil(session["id"], nom, prenom, ville, rue, code_postal, tel)
 
-        popup = {
+        session["nom"] = nom
+        session["prenom"] = prenom
+        session["ville"] = ville
+        session["rue"] = rue
+        session["codePostal"] = code_postal
+        session["tel"] = tel
+        session.modified = True
+
+        flash({
             "message": "Profil mis à jour.",
             "type": "primary"
-        }
+        })
+        return redirect(url_for("profil"))
 
-    return render_template("profil.html", form=form, popup=popup)
+    else:
+        form.nom.data = session.get("nom")
+        form.prenom.data = session.get("prenom")
+        form.email.data = session.get("mail")
+        form.ville.data = session.get("ville")
+        form.rue.data = session.get("rue")
+        form.code_postal.data = session.get("codePostal")
+        form.tel.data = session.get("telephone")
+        form.role.data = session.get("permission").title()
+
+    return render_template("profil.html", form=form, popup=None, is_logged=True, is_animateur=is_animateur(session))
 
 @app.route("/deconnexion")
 def deconnexion():

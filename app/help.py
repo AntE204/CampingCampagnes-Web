@@ -1,8 +1,9 @@
 def is_logged(session: dict) -> bool:
-    return False
+    return session.get("id") is not None
 
 def is_animateur(session: dict) -> bool:
-    return False
+    role = session.get("permission")
+    return role in ("animateur", "directeur")
 
 def mdp_securise(mdp: str) -> bool:
     lower = mdp.upper() != mdp

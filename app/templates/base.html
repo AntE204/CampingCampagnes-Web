@@ -14,7 +14,7 @@
         <a href="{{ url_for('index') }}">Accueil</a>
         <a href="{{ url_for('animations') }}">Animations</a>
 
-        {% if not logged %}
+        {% if not is_logged %}
             <a href="{{ url_for('inscription') }}">Inscription</a>
             <a href="{{ url_for('connexion') }}">Connexion</a>
         {% else %}
