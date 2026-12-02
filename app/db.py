@@ -46,30 +46,21 @@ class DB:
     @staticmethod
     def inscription(nom: str, prenom: str, mail:str, password: str, ville: str, rue: str, code_postal: str, tel: str) -> dict[str, str]:
         if(DB.check_email_used(mail)):
-            return {
-                "message": "L'email renseigné est déja utilisé.",
-                "type": "danger"
-            }
+            return ("L'email renseigné est déja utilisé.", "danger")
 
         connection : Base = DB.get_db()
         cursor = connection.cursor()
 
         passwordHash= DB.password_hash(password)
-        inser = "INSERT INTO utilisateur (nom, prenom, mail, motDePasse, ville, rue, codePostal, telephone) VALUES (%s, %s, %s, %s, %s, %s, %s, %s)"
+        inser = "INSERT INTO utilisateur (nom, prenom, mail, motDePasse, ville, rue, codePostal, telephone, permission) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)"
         try:
-            params=(nom, prenom, mail, passwordHash, ville, rue, code_postal, tel)
+            params=(nom, prenom, mail, passwordHash, ville, rue, code_postal, tel, "campeur")
             cursor.execute(inser, params)
             connection.commit()
-            message = {
-                "message": "Votre compte a été crée, veuillez vous y connecter",
-                "type": "success"
-            }
+            message = ("Votre compte a été crée, veuillez vous y connecter", "success")
         except Error as e:
             connection.rollback()
-            message = {
-                "message": f"Erreur lors de la création de l'utilisateur : {e}",
-                "type": "danger"
-            }
+            message = (f"Erreur lors de la création de l'utilisateur : {e}", "danger")
         finally:
             cursor.close()
             connection.close()
@@ -98,18 +89,3 @@ class DB:
         update="UPDATE utilisateur SET nom=%s, prenom=%s, ville=%s, rue=%s, codePostal=%s, telephone=%s WHERE id=%s"
         cursor.execute(update, (nom, prenom, ville, rue, codePostal, tel, id,))
         connection.commit()
-
-    @staticmethod
-    def lister_animations():
-        connection: Base = DB.get_db()
-        cursor = connection.cursor(dictionary=True)
-        query = "SELECT * FROM animation"
-        try:
-            cursor.execute(query)
-            animations = cursor.fetchall()
-            return animations
-        except Error as e:
-            connection.rollback()
-            print("exception", e)
-        finally:
-            cursor.close()
