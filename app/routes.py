@@ -130,8 +130,9 @@ def desinscription():
 
 @app.route("/animations", methods=["GET", "POST"])
 def animations():
+    anims = DB.lister_animations()
     # TODO pouvoir s'inscrire uniquement si logged et pas animateur
-    return render_template("animations.html")
+    return render_template("animations.html", animations=anims)
 
 @app.route("/agenda")
 def agenda():

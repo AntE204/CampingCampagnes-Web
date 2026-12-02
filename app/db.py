@@ -98,3 +98,18 @@ class DB:
         update="UPDATE utilisateur SET nom=%s, prenom=%s, ville=%s, rue=%s, codePostal=%s, telephone=%s WHERE id=%s"
         cursor.execute(update, (nom, prenom, ville, rue, codePostal, tel, id,))
         connection.commit()
+
+    @staticmethod
+    def lister_animations():
+        connection: Base = DB.get_db()
+        cursor = connection.cursor(dictionary=True)
+        query = "SELECT * FROM animation"
+        try:
+            cursor.execute(query)
+            animations = cursor.fetchall()
+            return animations
+        except Error as e:
+            connection.rollback()
+            print("exception", e)
+        finally:
+            cursor.close()
