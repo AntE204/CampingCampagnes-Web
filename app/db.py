@@ -59,13 +59,13 @@ class DB:
         try:
             params=(nom, prenom, mail, passwordHash, ville, rue, code_postal, tel)
             cursor.execute(inser, params)
-            #connection.commit()
+            connection.commit()
             message = {
                 "message": "Votre compte a été crée, veuillez vous y connecter",
                 "type": "success"
             }
         except Error as e:
-            #connection.rollback()
+            connection.rollback()
             message = {
                 "message": f"Erreur lors de la création de l'utilisateur : {e}",
                 "type": "danger"
@@ -97,8 +97,8 @@ class DB:
 
     @staticmethod
     def updateProfil(id:int, nom:str, prenom:str, ville:str, rue:str, codePostal:str, tel:str):
-            connection: Base = DB.get_db()
-            cursor = connection.cursor(dictionary=True)
-            update="UPDATE utilisateur SET nom=%s, prenom=%s, rue=%s, codePostal=%s, tel=%s"
-            cursor.execute(update, (nom, prenom, ville, rue, codePostal, tel,))
-            connection.commit()
+        connection: Base = DB.get_db()
+        cursor = connection.cursor(dictionary=True)
+        update="UPDATE utilisateur SET nom=%s, prenom=%s, rue=%s, codePostal=%s, tel=%s WHERE id=%s"
+        cursor.execute(update, (nom, prenom, ville, rue, codePostal, tel, id,))
+        connection.commit()
