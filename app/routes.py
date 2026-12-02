@@ -1,5 +1,5 @@
 from app import app
-from flask import render_template, session, url_for, redirect, abort, flash
+from flask import render_template, session, url_for, redirect, abort, flash, get_flashed_messages
 from .forms import InscriptionForm, ConnexionForm, ProfilForm
 from .help import is_logged, is_animateur, mdp_securise
 from .db import DB
@@ -30,25 +30,19 @@ def inscription():
         tel = form.tel.data
 
         if mdp != mdp_confirm:
-            popup = {
-                "message": "Les mots de passe ne coïncident pas.",
-                "type": "danger"
-            }
+            popup = ("Les mots de passe ne coïncident pas.", "danger")
 
         elif not mdp_securise(mdp):
-            popup = {
-                "message": "Le mot de passe doit contenir 1 majuscule, 1 minuscule, 1 chiffre, 1 caractère spécial et au moins 12 caractères.",
-                "type": "danger"
-            }
+            popup = ("Le mot de passe doit contenir 1 majuscule, 1 minuscule, 1 chiffre, 1 caractère spécial et au moins 12 caractères.", "danger")
 
         else:
             popup = DB.inscription(nom, prenom, email, mdp, ville, rue, code_postal, tel)
-            flash(popup)
             return redirect(url_for("connexion"))
 
     logged = is_logged(session)
     animateur = is_animateur(session)
-    return render_template("inscription.html", form=form, popup=popup, is_logged=logged, is_animateur=animateur)
+    flash(popup)
+    return render_template("inscription.html", form=form, is_logged=logged, is_animateur=animateur)
 
 @app.route("/connexion", methods=["GET", "POST"])
 def connexion():
@@ -64,8 +58,8 @@ def connexion():
 
         res = DB.connexion(email, mdp)
 
-        # Creds invalides
-        if res.get("id") is None:
+        # Creds invalides (res est le tuple de la popup)
+        if isinstance(res, tuple):
             flash(res)
             return redirect(url_for("connexion"))
 
@@ -76,7 +70,7 @@ def connexion():
         return redirect(url_for("index"))
 
     # GET
-    return render_template("connexion.html", form=form, popup=None, is_logged=logged, is_animateur=animateur)
+    return render_template("connexion.html", form=form, is_logged=logged, is_animateur=animateur)
 
 @app.route("/profil", methods=["GET", "POST"])
 def profil():
@@ -103,10 +97,8 @@ def profil():
         session["tel"] = tel
         session.modified = True
 
-        flash({
-            "message": "Profil mis à jour.",
-            "type": "primary"
-        })
+        popup = ("Profil mis à jour.", "primary")
+        flash(popup)
         return redirect(url_for("profil"))
 
     else:
@@ -119,7 +111,7 @@ def profil():
         form.tel.data = session.get("telephone")
         form.role.data = session.get("permission").title()
 
-    return render_template("profil.html", form=form, popup=None, is_logged=True, is_animateur=is_animateur(session))
+    return render_template("profil.html", form=form, is_logged=True, is_animateur=is_animateur(session))
 
 @app.route("/deconnexion")
 def deconnexion():

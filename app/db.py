@@ -77,18 +77,14 @@ class DB:
         return message
 
     @staticmethod
-    def connexion(email:str, mdpClair:str) -> dict[str, str] | dict[str, str | int]:
+    def connexion(email:str, mdpClair:str) -> tuple[str, str] | dict[str, str | int]:
         connection: Base = DB.get_db()
         cursor = connection.cursor(dictionary=True)
         recupHash = "SELECT motDePasse FROM utilisateur WHERE mail=%s"
         cursor.execute(recupHash, (email,))
         mdpHash=cursor.fetchone()
         if mdpHash is None or (not DB.password_verify(mdpClair, mdpHash["motDePasse"])):
-            message = {
-                "message": "Email et/ou mot de passe incorrects",
-                "type": "danger" 
-            }
-            return message
+            return ("Identifiants incorrects.", "danger")
         
         recupInfos = "SELECT * FROM utilisateur WHERE mail=%s"
         cursor.execute(recupInfos, (email,))
@@ -99,6 +95,6 @@ class DB:
     def updateProfil(id:int, nom:str, prenom:str, ville:str, rue:str, codePostal:str, tel:str):
         connection: Base = DB.get_db()
         cursor = connection.cursor(dictionary=True)
-        update="UPDATE utilisateur SET nom=%s, prenom=%s, rue=%s, codePostal=%s, tel=%s WHERE id=%s"
+        update="UPDATE utilisateur SET nom=%s, prenom=%s, ville=%s, rue=%s, codePostal=%s, telephone=%s WHERE id=%s"
         cursor.execute(update, (nom, prenom, ville, rue, codePostal, tel, id,))
         connection.commit()
