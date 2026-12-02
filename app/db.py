@@ -94,3 +94,11 @@ class DB:
         cursor.execute(recupInfos, (email,))
         infos=cursor.fetchone()
         return infos
+
+    @staticmethod
+    def updateProfil(id:int, nom:str, prenom:str, ville:str, rue:str, codePostal:str, tel:str):
+            connection: Base = DB.get_db()
+            cursor = connection.cursor(dictionary=True)
+            update="UPDATE utilisateur SET nom=%s, prenom=%s, rue=%s, codePostal=%s, tel=%s"
+            cursor.execute(update, (nom, prenom, ville, rue, codePostal, tel,))
+            connection.commit()
