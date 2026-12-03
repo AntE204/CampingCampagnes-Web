@@ -1,3 +1,5 @@
+from datetime import datetime, timezone
+
 def is_logged(session: dict) -> bool:
     return session.get("id") is not None
 
@@ -19,3 +21,7 @@ def mdp_securise(mdp: str) -> bool:
             special = True
 
     return lower and upper and length and digit and special
+
+def get_current_datetime():
+    utc = datetime.now(timezone.utc)
+    return utc.strftime("%Y-%m-%d %H:%M:%S")

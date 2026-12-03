@@ -1,7 +1,7 @@
 from app import app
 from flask import render_template, session, url_for, redirect, abort, flash, get_flashed_messages
 from .forms import InscriptionForm, ConnexionForm, ProfilForm
-from .help import is_logged, is_animateur, mdp_securise
+from .help import is_logged, is_animateur, mdp_securise, get_current_datetime
 from .db import DB
 
 @app.route("/")
@@ -126,13 +126,17 @@ def desinscription():
     if is_animateur(session):
         return redirect("index")
     
-    # TODO supprimer le compte avec ID stocké en session
+    DB.desinscrire(session["id"])
+    return redirect(url_for("index"))
 
 @app.route("/animations", methods=["GET", "POST"])
 def animations():
-    anims = DB.lister_animations()
+    date = get_current_datetime()
+    creneaux = DB.listerCreneaux(date)
+    logged = is_logged(session)
+    animateur = is_animateur(session)
     # TODO pouvoir s'inscrire uniquement si logged et pas animateur
-    return render_template("animations.html", animations=anims)
+    return render_template("animations.html", creneaux=creneaux, is_logged=logged, is_animateur=animateur)
 
 @app.route("/agenda")
 def agenda():
@@ -142,8 +146,9 @@ def agenda():
     if is_animateur(session):
         return redirect(url_for("index"))
 
-    # TODO récup anims où un campeur est inscrit (par ID en session)
-    return render_template("agenda.html")
+    date = get_current_datetime()
+    creneaux = DB.getCreneauxInscrit(session["id"], date)
+    return render_template("agenda.html", creneaux=creneaux, is_logged=True, is_animateur=False)
 
 @app.route("/planning", methods=["GET", "POST"])
 def planning():
@@ -153,6 +158,6 @@ def planning():
     if not is_animateur(session):
         return redirect(url_for("index"))
 
-    # TODO récup des animations animées par animateur (avec ID en session)
-    # pouvoir faire l'appel avec checkboxes
-    return render_template("planning.html")
+    animations = DB.getAnimationsOfAnimateur(session["id"])
+    # TODO pouvoir faire l'appel avec checkboxes
+    return render_template("planning.html", animations=animations, is_logged=True, is_animateur=True)

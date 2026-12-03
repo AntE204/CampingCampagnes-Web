@@ -89,3 +89,76 @@ class DB:
         update="UPDATE utilisateur SET nom=%s, prenom=%s, ville=%s, rue=%s, codePostal=%s, telephone=%s WHERE id=%s"
         cursor.execute(update, (nom, prenom, ville, rue, codePostal, tel, id,))
         connection.commit()
+
+    @staticmethod
+    def desinscrire(id: int):
+        # TODO
+        # - désinscrire toutees les animations où le campeur est inscrit (table inscrit)
+        # - supprimer son compte (table utilisateur)
+        # PARAMETRES
+        # - "id" est l'ID de l'utilisateur
+        # RETURN
+        # - rien à return
+        ...
+
+    @staticmethod
+    def listerCreneaux(date: str) -> list[tuple[str, str, int, str | None, str | None, str | None, int, int, str]]:
+        # TODO
+        # - récupérer les animations où la date est >= à la date passée en paramètre (table anime)
+        # - si 2 lignes ont la même dans dans la table anime, alors on considère que c'est un eul créneau (faire un select distinct ?)
+        # PARAMETRES
+        # - "date" est la date au format SQL
+        # RETURN
+        # - une liste d'animations, chaque animation est une liste elle-même
+        # - faire des inner join pour récup les tables nécessaires
+        # 1er élément d'une animation : libelle (table animation) 
+        # 2ème élément d'une animation : description (table animation)
+        # 3ème élément d'une animation : duree (table animation)
+        # 4ème élément d'une animation : image (table animation)
+        # 5ème élément d'une animation : image2 (table animation)
+        # 6ème élément d'une animation : image3 (table animation)
+        # 7ème élément d'une animation : somme des inscrits à une animation (table inscrit)
+        # 8ème élément d'une animation : places_max (table animation)
+        # 9ème élément d'une animation : date (table animation)
+        ...
+
+    @staticmethod
+    def getCreneauxInscrit(id: int, date: str) -> list[tuple[str, str, int, str | None, str | None, str | None, int, int, str]]:
+        # TODO
+        # - récupérer les créneaux où un campeur s'est inscrit (>= à la date en paramètres)
+        # PARAMETRES
+        # - "id" est l'ID du campeur
+        # - "date" est la date au format SQL
+        # RETURN
+        # - une liste d'animations, chaque animation est une liste elle-même
+        # - faire des inner join pour récup les tables nécessaires
+        # 1er élément d'une animation : libelle (table animation) 
+        # 2ème élément d'une animation : description (table animation)
+        # 3ème élément d'une animation : duree (table animation)
+        # 4ème élément d'une animation : image (table animation)
+        # 5ème élément d'une animation : image2 (table animation)
+        # 6ème élément d'une animation : image3 (table animation)
+        # 7ème élément d'une animation : somme des inscrits à une animation (table inscrit)
+        # 8ème élément d'une animation : places_max (table animation)
+        # 9ème élément d'une animation : date (table animation)
+        ...
+
+    @staticmethod
+    def getAnimationsOfAnimateur(id: int) -> list[tuple[str, str, int, str | None, str | None, str | None, int, int, str]]:
+        # TODO
+        # - récupérer les créneaux animés par un animateur
+        # PARAMETRES
+        # - id : l'ID de l'animateur
+        # RETURN
+        # - une liste d'animations, chaque animation est une liste elle-même
+        # - faire des inner join pour récup les tables nécessaires
+        # 1er élément d'une animation : libelle (table animation) 
+        # 2ème élément d'une animation : description (table animation)
+        # 3ème élément d'une animation : duree (table animation)
+        # 4ème élément d'une animation : image (table animation)
+        # 5ème élément d'une animation : image2 (table animation)
+        # 6ème élément d'une animation : image3 (table animation)
+        # 7ème élément d'une animation : somme des inscrits à une animation (table inscrit)
+        # 8ème élément d'une animation : places_max (table animation)
+        # 9ème élément d'une animation : date (table animation)
+        ...
