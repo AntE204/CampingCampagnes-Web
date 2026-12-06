@@ -1,5 +1,6 @@
-from app import app
+from app import app, config
 from flask import render_template, session, url_for, redirect, abort, flash, get_flashed_messages, request
+from mailjet_rest import Client
 from .forms import InscriptionForm, ConnexionForm, ProfilForm
 from .help import is_logged, is_animateur, mdp_securise, get_current_datetime
 from .db import DB
@@ -99,7 +100,7 @@ def profil():
         session["tel"] = tel
         session.modified = True
 
-        popup = ("Profil mis à jour.", "primary")
+        popup = ("Profil mis à jour.", "success")
         flash(popup)
         return redirect(url_for("profil"))
 
@@ -151,6 +152,7 @@ def agenda():
 
     date = get_current_datetime()
     creneaux = DB.getCreneauxInscrit(session["id"], date)
+    # TODO montrer créneaux où on est inscrit, pouvoir se désinscrire
     return render_template("agenda.html", creneaux=creneaux, is_logged=True, is_animateur=False)
 
 @app.route("/planning", methods=["GET", "POST"])
@@ -161,9 +163,55 @@ def planning():
     if not is_animateur(session):
         return redirect(url_for("index"))
 
-    animations = DB.getAnimationsOfAnimateur(session["id"])
-    # TODO pouvoir faire l'appel avec checkboxes
-    return render_template("planning.html", animations=animations, is_logged=True, is_animateur=True)
+    creneaux = DB.getCreneauxOfAnimateur(session["id"])
+    return render_template("planning.html", creneaux=creneaux, is_logged=True, is_animateur=True)
+
+@app.route("/appel", methods=["POST"])
+def appel():
+    api_key = config.get("MAILJET_API_KEY")
+    api_secret = config.get("MAILJET_API_SECRET")
+    sender_email = config.get("MAILJET_SENDER_EMAIL")
+    sender_name = config.get("MAILJET_SENDER_NAME")
+
+    mailjet = Client(auth=(api_key, api_secret), version="v3.1")
+
+    libelle = request.form.get("libelle")
+    date = request.form.get("date")
+    absents = request.form.getlist("absents")
+
+    for absent in absents:
+        absent_email, absent_name = absent.split("/")
+        data = {
+            "Messages": [
+                {
+                    "From": {"Email": sender_email, "Name": sender_name},
+                    "To": [{"Email": absent_email, "Name": absent_name}],
+                    "Subject": f"Absence à l'animation {libelle}",
+                    "TextPart": (
+                        f"Bonjour {absent_name},\n\n"
+                        f"Nous avons remarqué que vous avez été absent à l'animation "
+                        f"{libelle} du {date}.\n\n"
+                        f"Si vous avez eu un empêchement, n'hésitez pas à nous le faire savoir.\n\n"
+                        f"Cordialement,\n"
+                        f"{sender_name}"
+                    ),
+                    "HTMLPart": (
+                        f"<p>Bonjour {absent_name},</p>"
+                        f"<p>Nous avons remarqué que vous avez été absent à l'animation "
+                        f"<b>{libelle}</b> du {date}.</p>"
+                        f"<p>Si vous avez eu un empêchement, n'hésitez pas à nous le faire savoir.</p>"
+                        f"<p>Cordialement,<br>{sender_name}</p>"
+                    ),
+                }
+            ]
+        }
+
+        resultat = mailjet.send.create(data=data)
+
+    popup = ("Un email a été envoyé aux absents.", "success")
+    if len(absents) >= 1:
+        flash(popup)
+    return redirect(url_for("planning"))
 
 @app.route("/chatbot")
 def chatbot():

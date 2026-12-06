@@ -3,3 +3,4 @@ flask_wtf
 email_validator
 mysql-connector-python
 bcrypt
+mailjet_rest

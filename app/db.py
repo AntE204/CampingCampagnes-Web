@@ -1,16 +1,17 @@
+from app import config
 from .config import Config
 import mysql.connector
 import bcrypt
 from mysql.connector import Error
 from mysql.connector.pooling import PooledMySQLConnection
 from mysql.connector.abstracts import MySQLConnectionAbstract
+from .help import format_date, format_minutes
 
 type Base = PooledMySQLConnection | MySQLConnectionAbstract
 
 class DB:
     @staticmethod
     def get_db()->Base:
-        config = Config("config.json")
         host = config.get("DB_HOST")
         user = config.get("DB_USER")
         password = config.get("DB_PASSWORD")
@@ -94,7 +95,7 @@ class DB:
     def desinscrire(id: int):
         connection: Base = DB.get_db()
         cursor = connection.cursor(dictionary=True)
-        cursor.execute("DELETE FROM inscrit WHERE id_utilisateur = %s", (id,))
+        cursor.execute("DELETE FROM inscription WHERE id_utilisateur = %s", (id,))
         cursor.execute("DELETE FROM utilisateur WHERE id = %s", (id,))
         connection.commit()
         cursor.close()
@@ -103,8 +104,8 @@ class DB:
     @staticmethod
     def listerCreneaux(date: str) -> list[tuple[str, str, int, str | None, str | None, str | None, int, int, str]]:
         # TODO
-        # - récupérer les animations où la date est >= à la date passée en paramètre (table anime)
-        # - si 2 lignes ont la même dans dans la table anime, alors on considère que c'est un eul créneau (faire un select distinct ?)
+        # - récupérer les animations où la date est >= à la date passée en paramètre (table creneau)
+        # - si 2 lignes ont la même dans dans la table creneau, alors on considère que c'est un eul créneau (faire un select distinct ?)
         # PARAMETRES
         # - "date" est la date au format SQL
         # RETURN
@@ -143,21 +144,50 @@ class DB:
         ...
 
     @staticmethod
-    def getAnimationsOfAnimateur(id: int) -> list[tuple[str, str, int, str | None, str | None, str | None, int, int, str]]:
-        # TODO
-        # - récupérer les créneaux animés par un animateur
-        # PARAMETRES
-        # - id : l'ID de l'animateur
-        # RETURN
-        # - une liste d'animations, chaque animation est une liste elle-même
-        # - faire des inner join pour récup les tables nécessaires
-        # 1er élément d'une animation : libelle (table animation) 
-        # 2ème élément d'une animation : description (table animation)
-        # 3ème élément d'une animation : duree (table animation)
-        # 4ème élément d'une animation : image (table animation)
-        # 5ème élément d'une animation : image2 (table animation)
-        # 6ème élément d'une animation : image3 (table animation)
-        # 7ème élément d'une animation : somme des inscrits à une animation (table inscrit)
-        # 8ème élément d'une animation : places_max (table animation)
-        # 9ème élément d'une animation : date (table animation)
-        ...
+    def getCreneauxOfAnimateur(id: int):
+        connection: Base = DB.get_db()
+        cursor = connection.cursor(dictionary=True)
+
+        sql_creneaux = """
+            SELECT
+                c.id,
+                a.libelle,
+                a.description,
+                a.duree,
+                c.date,
+                (
+                    c.date <= NOW()
+                    AND DATE_ADD(c.date, INTERVAL a.duree MINUTE) > NOW()
+                ) AS en_cours
+            FROM creneau c
+            INNER JOIN animation a ON a.id = c.id_animation
+            WHERE c.id_animateur = %s
+                AND DATE_ADD(c.date, INTERVAL a.duree MINUTE) > NOW()
+            ORDER BY c.date ASC;
+        """
+
+        sql_inscrits = """
+            SELECT
+                u.nom,
+                u.prenom,
+                u.mail
+            FROM inscription i
+            INNER JOIN utilisateur u ON u.id = i.id_utilisateur
+            WHERE i.id_creneau = %s
+            ORDER BY u.nom ASC, u.prenom ASC;
+        """
+
+        cursor.execute(sql_creneaux, (id,))
+        creneaux = cursor.fetchall()
+
+        for creneau in creneaux:
+            cursor.execute(sql_inscrits, (creneau["id"],))
+            creneau["inscrits"] = cursor.fetchall()
+            creneau["en_cours"] = bool(creneau["en_cours"])
+            creneau["date"] = format_date(creneau["date"].isoformat().replace("T", " "), "verbose")
+            creneau["duree"] = format_minutes(creneau["duree"])
+
+        cursor.close()
+        connection.close()
+
+        return creneaux
