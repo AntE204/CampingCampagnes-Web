@@ -1,1 +1,26 @@
 {% extends "base.html" %}
+
+{% block body %}
+<div id="content">
+    <h1>Vos inscriptions</h1>
+
+    {% if not creneaux %}
+        <p>Vous n'êtes pas encore inscrit à une animation. Consultez la liste des animations sur <a href="{{ url_for('animations') }}">cette page</a>.</p>
+    {% else %}
+        <p>Consultez toutes les animatins auxquelles vous vous êtes inscrit(e).</p>
+        {% for creneau in creneaux %}
+            <div class="creneau">
+                <div class="d-flex align-items-center gap-2">
+                    <h1 class="planning-titre">{{ creneau.libelle }}</h1> -
+                    <h5>{{ creneau.description}}</p>
+                </div>
+                <p>Début : {{ creneau.date }}</p>
+                <p>Durée : {{ creneau.duree }}</p>
+                <form action="./desinscription/{{ creneau.id }}" method="POST">
+                    <button class="btn btn-danger">Se désinscrire</button>
+                </form>
+            </div>
+        {% endfor %}
+    {% endif %}
+</div>
+{% endblock %}

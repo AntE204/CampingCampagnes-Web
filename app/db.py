@@ -92,7 +92,7 @@ class DB:
         connection.commit()
 
     @staticmethod
-    def tokenDesinscription(id: int, token: str):
+    def addTokenSuppression(id: int, token: str):
         connection: Base = DB.get_db()
         cursor = connection.cursor(dictionary=True)
         sql = "INSERT INTO suppression_token (token, id_utilisateur) VALUES (%s, %s)"
@@ -102,7 +102,7 @@ class DB:
         connection.close()
 
     @staticmethod
-    def desinscrire(id: int, token: str):
+    def supprimerCompte(id: int, token: str):
         connection: Base = DB.get_db()
         cursor = connection.cursor(dictionary=True)
 
@@ -145,25 +145,49 @@ class DB:
         ...
 
     @staticmethod
-    def getCreneauxInscrit(id: int, date: str) -> list[tuple[str, str, int, str | None, str | None, str | None, int, int, str]]:
-        # TODO
-        # - récupérer les créneaux où un campeur s'est inscrit (>= à la date en paramètres)
-        # PARAMETRES
-        # - "id" est l'ID du campeur
-        # - "date" est la date au format SQL
-        # RETURN
-        # - une liste d'animations, chaque animation est une liste elle-même
-        # - faire des inner join pour récup les tables nécessaires
-        # 1er élément d'une animation : libelle (table animation) 
-        # 2ème élément d'une animation : description (table animation)
-        # 3ème élément d'une animation : duree (table animation)
-        # 4ème élément d'une animation : image (table animation)
-        # 5ème élément d'une animation : image2 (table animation)
-        # 6ème élément d'une animation : image3 (table animation)
-        # 7ème élément d'une animation : somme des inscrits à une animation (table inscrit)
-        # 8ème élément d'une animation : places_max (table animation)
-        # 9ème élément d'une animation : date (table animation)
-        ...
+    def getCreneauxInscrit(id: int, date: str):
+        connection: Base = DB.get_db()
+        cursor = connection.cursor(dictionary=True)
+
+        cursor.execute(
+            """
+            SELECT
+                c.id,
+                a.libelle,
+                a.description,
+                a.duree,
+                c.date
+            FROM inscription i
+            INNER JOIN creneau c ON c.id = i.id_creneau
+            INNER JOIN animation a ON a.id = c.id_animation
+            WHERE i.id_utilisateur = %s
+                AND c.date >= %s
+            ORDER BY c.date ASC
+            """,
+            (id, date)
+        )
+        creneaux = cursor.fetchall()
+
+        for creneau in creneaux:
+            creneau["date"] = format_date(creneau["date"].isoformat().replace("T", " "), "verbose")
+            creneau["duree"] = format_minutes(creneau["duree"])
+
+        cursor.close()
+        connection.close()
+
+        return creneaux
+
+    @staticmethod
+    def desinscriptionCreneau(id_utilisateur: int, id_creneau: int):
+        connection: Base = DB.get_db()
+        cursor = connection.cursor(dictionary=True)
+
+        sql = "DELETE FROM inscription WHERE id_creneau = %s AND id_utilisateur = %s"
+        cursor.execute(sql, (id_creneau, id_utilisateur,))
+        connection.commit()
+
+        cursor.close()
+        connection.close()
 
     @staticmethod
     def getCreneauxOfAnimateur(id: int):

@@ -188,19 +188,19 @@ th {
     font-weight: bold;
 }
 
-.planning-creneau button {
+.creneau button {
     margin-bottom: 1rem;
 }
 
-.planning-creneau:not(:last-child) {
+.creneau:not(:last-child) {
     border-bottom: 2px solid rgb(196, 196, 196);
 }
 
-.planning-creneau:not(:first-child) {
+.creneau:not(:first-child) {
     margin-top: 1rem;
 }
 
-.planning-creneau :is(p, h1, h2, h3, h4, h5, h6) {
+.creneau :is(p, h1, h2, h3, h4, h5, h6) {
     margin-block-start: 0;
     margin-block-end: 0;
 }

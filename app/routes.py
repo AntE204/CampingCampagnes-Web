@@ -168,8 +168,8 @@ def deconnexion():
     session.clear()
     return redirect(url_for("index"))
 
-@app.route("/desinscription_email", methods=["POST"])
-def desinscription():
+@app.route("/suppression_compte_email", methods=["POST"])
+def suppression_compte_email():
     if not is_logged(session):
         return redirect(url_for("connexion"))
     
@@ -182,8 +182,8 @@ def desinscription():
     user_name = session["nom"].upper() + " " + session["prenom"].title()
 
     token = generate_token()
-    confirmation_link = f"http://{config.get("SERVER_HOST")}:{config.get("SERVER_PORT")}/desinscription/{token}"
-    DB.tokenDesinscription(session["id"], token)
+    confirmation_link = f"http://{config.get("SERVER_HOST")}:{config.get("SERVER_PORT")}/suppression_compte/{token}"
+    DB.addTokenSuppression(session["id"], token)
 
     data = {
         "Messages": [
@@ -221,15 +221,15 @@ def desinscription():
     flash(popup)
     return redirect(url_for("profil"))
 
-@app.route("/desinscription/<token>")
-def desinscription_email(token: str):
+@app.route("/suppression_compte/<token>")
+def suppression_compte(token: str):
     if not is_logged(session):
         return redirect(url_for("connexion"))
     
     if is_animateur(session):
         return redirect("index")
 
-    res = DB.desinscrire(session["id"], token)
+    res = DB.supprimerCompte(session["id"], token)
 
     if res:
         popup = ("Votre compte a été supprimé.", "success")
@@ -259,8 +259,13 @@ def agenda():
 
     date = get_current_datetime()
     creneaux = DB.getCreneauxInscrit(session["id"], date)
-    # TODO montrer créneaux où on est inscrit, pouvoir se désinscrire
+    print(creneaux)
     return render_template("agenda.html", creneaux=creneaux, is_logged=True, is_animateur=False)
+
+@app.route("/desinscription/<int:creneau_id>", methods=["POST"])
+def desinscription(creneau_id: int):
+    DB.desinscriptionCreneau(session["id"], creneau_id)
+    return redirect(url_for("agenda"))
 
 @app.route("/planning", methods=["GET", "POST"])
 def planning():
