@@ -69,5 +69,11 @@
     
             <button class="btn btn-primary">Modifier le profil</button>
         </form>
+
+        <br>
+
+        <form action="./desinscription" method="POST" onsubmit="return confirm('Voulez-vous vraiment supprimer votre compte ? Cette action est irréversible.');">
+            <button class="btn btn-danger">Supprimer mon compte</button>
+        </form>
     </div>
 {% endblock %}

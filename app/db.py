@@ -92,14 +92,13 @@ class DB:
 
     @staticmethod
     def desinscrire(id: int):
-        # TODO
-        # - désinscrire toutees les animations où le campeur est inscrit (table inscrit)
-        # - supprimer son compte (table utilisateur)
-        # PARAMETRES
-        # - "id" est l'ID de l'utilisateur
-        # RETURN
-        # - rien à return
-        ...
+        connection: Base = DB.get_db()
+        cursor = connection.cursor(dictionary=True)
+        cursor.execute("DELETE FROM inscrit WHERE id_utilisateur = %s", (id,))
+        cursor.execute("DELETE FROM utilisateur WHERE id = %s", (id,))
+        connection.commit()
+        cursor.close()
+        connection.close()
 
     @staticmethod
     def listerCreneaux(date: str) -> list[tuple[str, str, int, str | None, str | None, str | None, int, int, str]]:

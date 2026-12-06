@@ -1,8 +1,9 @@
 from app import app
-from flask import render_template, session, url_for, redirect, abort, flash, get_flashed_messages
+from flask import render_template, session, url_for, redirect, abort, flash, get_flashed_messages, request
 from .forms import InscriptionForm, ConnexionForm, ProfilForm
 from .help import is_logged, is_animateur, mdp_securise, get_current_datetime
 from .db import DB
+import json
 
 @app.route("/")
 def index():
@@ -118,7 +119,7 @@ def deconnexion():
     session.clear()
     return redirect(url_for("index"))
 
-@app.route("/desinscription", methods=["DELETE"])
+@app.route("/desinscription", methods=["POST"])
 def desinscription():
     if not is_logged(session):
         return redirect(url_for("connexion"))
@@ -127,6 +128,7 @@ def desinscription():
         return redirect("index")
     
     DB.desinscrire(session["id"])
+    session.clear()
     return redirect(url_for("index"))
 
 @app.route("/animations", methods=["GET", "POST"])
@@ -161,3 +163,17 @@ def planning():
     animations = DB.getAnimationsOfAnimateur(session["id"])
     # TODO pouvoir faire l'appel avec checkboxes
     return render_template("planning.html", animations=animations, is_logged=True, is_animateur=True)
+
+@app.route("/chatbot")
+def chatbot():
+    if not is_logged(session):
+        return redirect(url_for("connexion"))
+
+    return render_template("chatbot.html", is_logged=True, is_animateur=is_animateur(session))
+
+@app.route("/chatbot/send", methods=["POST"])
+def chatbot_send():
+    data = json.loads(request.get_data())
+    prompt = data["prompt"]
+    # TODO utiliser l'API web UI pour interroger un model
+    return 'test'
