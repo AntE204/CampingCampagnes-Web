@@ -38,6 +38,7 @@ def inscription():
 
         else:
             popup = DB.inscription(nom, prenom, email, mdp, ville, rue, code_postal, tel)
+            flash(popup)
             return redirect(url_for("connexion"))
 
     logged = is_logged(session)

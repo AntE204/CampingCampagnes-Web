@@ -57,7 +57,7 @@ class DB:
             params=(nom, prenom, mail, passwordHash, ville, rue, code_postal, tel, "campeur")
             cursor.execute(inser, params)
             connection.commit()
-            message = ("Votre compte a été crée, veuillez vous y connecter", "success")
+            message = ("Votre compte a été crée, vous pouvez vous y connecter.", "success")
         except Error as e:
             connection.rollback()
             message = (f"Erreur lors de la création de l'utilisateur : {e}", "danger")
