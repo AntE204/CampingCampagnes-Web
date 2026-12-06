@@ -38,6 +38,54 @@ def inscription():
 
         else:
             popup = DB.inscription(nom, prenom, email, mdp, ville, rue, code_postal, tel)
+
+            sender_email = config.get("MAILJET_SENDER_EMAIL")
+            sender_name = config.get("MAILJET_SENDER_NAME")
+            user_email = email
+            user_name = nom.upper() + " " + prenom.title()
+
+            data = {
+                "Messages": [
+                    {
+                        "From": {"Email": sender_email, "Name": sender_name},
+                        "To": [{"Email": user_email, "Name": user_name}],
+                        "Subject": "Bienvenue au Camping Campagnes 🌲",
+                        "TextPart": (
+                            f"Bonjour {user_name},\n\n"
+                            f"Bienvenue au Camping Campagnes, niché au cœur des forêts de l'Est de la France !\n\n"
+                            f"Votre compte a bien été créé. Vous pouvez dès à présent consulter notre "
+                            f"programme d'animations et vous inscrire aux activités : randonnées en forêt, "
+                            f"veillées autour du feu, balades à la découverte de la faune locale...\n\n"
+                            f"Nous avons hâte de vous accueillir au grand air.\n\n"
+                            f"À bientôt,\n"
+                            f"L'équipe CampingCampagnes"
+                        ),
+                        "HTMLPart": (
+                            f"<h2>Bienvenue au Camping Campagnes 🌲</h2>"
+                            f"<p>Bonjour {user_name},</p>"
+                            f"<p>Votre compte a bien été créé. Nous sommes ravis de vous accueillir "
+                            f"au cœur des forêts de l'Est de la France.</p>"
+                            f"<p>Vous pouvez dès à présent consulter notre programme d'animations "
+                            f"et vous inscrire aux activités dans la rubrique \"Animations\" :</p>"
+                            f"<ul>"
+                            f"<li>Randonnées en forêt</li>"
+                            f"<li>Atelier de couture</li>"
+                            f"<li>Balades à la découverte de la faune locale</li>"
+                            f"<li>Football</li>"
+                            f"<li>Et même de l'informatique !</li>"
+                            f"</ul>"
+                            f"<p>Nous avons hâte de vous accueillir au grand air.</p>"
+                            f"<p>À bientôt,<br>L'équipe CampingCampagnes</p>"
+                        ),
+                    }
+                ]
+            }
+
+            try:
+                mailjet.send.create(data=data)
+            except:
+                print(f"Echec de l'envoi de l'email à {user_email}")
+
             flash(popup)
             return redirect(url_for("connexion"))
 
