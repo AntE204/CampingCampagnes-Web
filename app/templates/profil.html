@@ -73,7 +73,7 @@
         <br>
 
         {% if not is_animateur %}
-            <form action="./desinscription" method="POST" onsubmit="return confirm('Voulez-vous vraiment supprimer votre compte ? Cette action est irréversible.');">
+            <form action="./desinscription_email" method="POST">
                 <button class="btn btn-danger">Supprimer mon compte</button>
             </form>
         {% endif %}

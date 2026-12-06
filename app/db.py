@@ -92,14 +92,36 @@ class DB:
         connection.commit()
 
     @staticmethod
-    def desinscrire(id: int):
+    def tokenDesinscription(id: int, token: str):
         connection: Base = DB.get_db()
         cursor = connection.cursor(dictionary=True)
+        sql = "INSERT INTO suppression_token (token, id_utilisateur) VALUES (%s, %s)"
+        cursor.execute(sql, (token, id,))
+        connection.commit()
+        cursor.close()
+        connection.close()
+
+    @staticmethod
+    def desinscrire(id: int, token: str):
+        connection: Base = DB.get_db()
+        cursor = connection.cursor(dictionary=True)
+
+        cursor.execute("SELECT token FROM suppression_token WHERE id_utilisateur = %s AND token = %s", (id, token))
+        exists = cursor.fetchone()
+
+        if exists is None:
+            cursor.close()
+            connection.close()
+            return False
+
+        cursor.execute("DELETE FROM suppression_token WHERE id_utilisateur = %s", (id,))
         cursor.execute("DELETE FROM inscription WHERE id_utilisateur = %s", (id,))
         cursor.execute("DELETE FROM utilisateur WHERE id = %s", (id,))
         connection.commit()
         cursor.close()
         connection.close()
+
+        return True
 
     @staticmethod
     def listerCreneaux(date: str) -> list[tuple[str, str, int, str | None, str | None, str | None, int, int, str]]:

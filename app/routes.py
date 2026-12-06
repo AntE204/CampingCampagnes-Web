@@ -1,8 +1,7 @@
-from app import app, config
+from app import app, config, mailjet
 from flask import render_template, session, url_for, redirect, abort, flash, get_flashed_messages, request
-from mailjet_rest import Client
 from .forms import InscriptionForm, ConnexionForm, ProfilForm
-from .help import is_logged, is_animateur, mdp_securise, get_current_datetime
+from .help import is_logged, is_animateur, mdp_securise, get_current_datetime, generate_token
 from .db import DB
 import json
 
@@ -121,7 +120,7 @@ def deconnexion():
     session.clear()
     return redirect(url_for("index"))
 
-@app.route("/desinscription", methods=["POST"])
+@app.route("/desinscription_email", methods=["POST"])
 def desinscription():
     if not is_logged(session):
         return redirect(url_for("connexion"))
@@ -129,8 +128,68 @@ def desinscription():
     if is_animateur(session):
         return redirect("index")
     
-    DB.desinscrire(session["id"])
-    session.clear()
+    sender_email = config.get("MAILJET_SENDER_EMAIL")
+    sender_name = config.get("MAILJET_SENDER_NAME")
+    user_email = session["mail"]
+    user_name = session["nom"].upper() + " " + session["prenom"].title()
+
+    token = generate_token()
+    confirmation_link = f"http://{config.get("SERVER_HOST")}:{config.get("SERVER_PORT")}/desinscription/{token}"
+    DB.tokenDesinscription(session["id"], token)
+
+    data = {
+        "Messages": [
+            {
+                "From": {"Email": sender_email, "Name": sender_name},
+                "To": [{"Email": user_email, "Name": user_name}],
+                "Subject": "Confirmation de suppression de votre compte",
+                "TextPart": (
+                    f"Bonjour {user_name},\n\n"
+                    f"Nous avons reçu une demande de suppression de votre compte.\n\n"
+                    f"Pour confirmer, cliquez sur le lien suivant :\n"
+                    f"{confirmation_link}\n\n"
+                    f"Si vous n'êtes pas à l'origine de cette demande, ignorez simplement ce mail.\n\n"
+                    f"Cordialement,\n"
+                    f"{sender_name}"
+                ),
+                "HTMLPart": (
+                    f"<p>Bonjour {user_name},</p>"
+                    f"<p>Nous avons reçu une demande de suppression de votre compte.</p>"
+                    f"<p>Pour confirmer, cliquez sur le lien suivant : "
+                    f"<a href=\"{confirmation_link}\">{confirmation_link}</a></p>"
+                    f"<p>Si vous n'êtes pas à l'origine de cette demande, ignorez simplement ce mail.</p>"
+                    f"<p>Cordialement,<br>{sender_name}</p>"
+                ),
+            }
+        ]
+    }
+
+    try:
+        mailjet.send.create(data=data)
+    except:
+        print(f"Echec de l'envoi de l'email à {user_email}")
+
+    popup = ("Un email de confirmation de suppresison de compte vous a été envoyé. Vérifiez vos spams.", "primary")
+    flash(popup)
+    return redirect(url_for("profil"))
+
+@app.route("/desinscription/<token>")
+def desinscription_email(token: str):
+    if not is_logged(session):
+        return redirect(url_for("connexion"))
+    
+    if is_animateur(session):
+        return redirect("index")
+
+    res = DB.desinscrire(session["id"], token)
+
+    if res:
+        popup = ("Votre compte a été supprimé.", "success")
+        session.clear()
+    else:
+        popup = ("Lien de suppression de compte incorrect.", "danger")
+
+    flash(popup)
     return redirect(url_for("index"))
 
 @app.route("/animations", methods=["GET", "POST"])
@@ -168,12 +227,8 @@ def planning():
 
 @app.route("/appel", methods=["POST"])
 def appel():
-    api_key = config.get("MAILJET_API_KEY")
-    api_secret = config.get("MAILJET_API_SECRET")
     sender_email = config.get("MAILJET_SENDER_EMAIL")
     sender_name = config.get("MAILJET_SENDER_NAME")
-
-    mailjet = Client(auth=(api_key, api_secret), version="v3.1")
 
     libelle = request.form.get("libelle")
     date = request.form.get("date")
@@ -206,7 +261,10 @@ def appel():
             ]
         }
 
-        resultat = mailjet.send.create(data=data)
+        try:
+            mailjet.send.create(data=data)
+        except:
+            print(f"Echec de l'envoi de l'email à {absent_email}")
 
     popup = ("Un email a été envoyé aux absents.", "success")
     if len(absents) >= 1:

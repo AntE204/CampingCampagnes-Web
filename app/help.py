@@ -1,5 +1,7 @@
 from datetime import datetime, timezone
 from typing import Literal
+import os
+import binascii
 
 def is_logged(session: dict) -> bool:
     return session.get("id") is not None
@@ -45,3 +47,6 @@ def format_minutes(minutes: int) -> str:
     hours = minutes // 60
     minutes = minutes % 60
     return f"{hours}h{"" if not minutes else minutes}"
+
+def generate_token() -> str:
+    return binascii.hexlify(os.urandom(20)).decode()
