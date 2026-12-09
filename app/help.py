@@ -1,7 +1,6 @@
 from datetime import datetime, timezone
 from typing import Literal
-import os
-import binascii
+import random
 
 def is_logged(session: dict) -> bool:
     return session.get("id") is not None
@@ -49,4 +48,18 @@ def format_minutes(minutes: int) -> str:
     return f"{hours}h{"" if not minutes else minutes}"
 
 def generate_token() -> str:
-    return binascii.hexlify(os.urandom(20)).decode()
+    token = ""
+
+    for _ in range(20):
+        char_type = random.randint(1, 3)
+
+        if char_type == 1:
+            char_value = random.randint(0x30, 0x39)
+        elif char_type == 2:
+            char_value = random.randint(0x41, 0x5A)
+        else:
+            char_value = random.randint(0x61, 0x7A)
+
+        token += chr(char_value)
+
+    return token
