@@ -126,14 +126,17 @@ class DB:
     @staticmethod
     def listerCreneaux(date: str) -> list[tuple[str, str, int, str | None, str | None, str | None, int, int, str]]:
         # TODO
+
         connection: Base = DB.get_db()
         cursor = connection.cursor(dictionary=True)
-
+        cursor.execute("SELECT * FROM animation")
+        animations=cursor.fetchall()
         cursor.execute("SELECT DISTINCT * FROM creneau INNER JOIN animation ON creneau.id_animation=animation.id WHERE date>=%s", (date,))
         creneaux=cursor.fetchall()
-        return creneaux
+        print([animations, creneaux])
+        return [animations, creneaux]
         # - récupérer les animations où la date est >= à la date passée en paramètre (table creneau)
-        # - si 2 lignes ont la même dans dans la table creneau, alors on considère que c'est un eul créneau (faire un select distinct ?)
+        # - si 2 lignes ont la même dans dans la table creneau, alors on considère que c'est un seul créneau (faire un select distinct ?)
         # PARAMETRES
         # - "date" est la date au format SQL
         # RETURN

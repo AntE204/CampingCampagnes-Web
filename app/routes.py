@@ -243,11 +243,11 @@ def suppression_compte(token: str):
 @app.route("/animations", methods=["GET", "POST"])
 def animations():
     date = get_current_datetime()
-    creneaux = DB.listerCreneaux(date)
+    animations, creneaux = DB.listerCreneaux(date)
     logged = is_logged(session)
     animateur = is_animateur(session)
     # TODO pouvoir s'inscrire uniquement si logged et pas animateur
-    return render_template("animations.html", creneaux=creneaux, is_logged=logged, is_animateur=animateur)
+    return render_template("animations.html", animations=animations, creneaux=creneaux, is_logged=logged, is_animateur=animateur)
 
 @app.route("/agenda")
 def agenda():
