@@ -16,10 +16,19 @@
         <p>{{animation.duree}} minutes</p>
         {% for creneau in creneaux %}
         {% if creneau.id_animation==animation.id %}
-          <div>
+          <div style="display: flex;">
           {{creneau.date}}
+          <div style="font-weight: bold; margin-left: 5px; margin-right: 5px;">
+            Places:
+            {{creneau.nb_inscriptions}}
+            /{{animation.places_max}}
+          </div>
           {% if is_logged and not is_animateur%}
+          {% if animation.places_max > creneau.nb_inscriptions%}
             <button>S'inscrire à ce créneau</button>
+          {% else %}
+            <div>Plus de place à ce créneau</div>
+          {% endif %}
           {% endif %}
           </div>
 
