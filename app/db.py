@@ -240,3 +240,12 @@ class DB:
         connection.close()
 
         return creneaux
+
+    def inscriptionCreneau(idUtil: int, idCreneau: int):
+        connection: Base = DB.get_db()
+        cursor=connection.cursor(dictionary=True)
+        inscription="INSERT INTO inscription (id_creneau, id_utilisateur) VALUES (%s, %s)"
+        cursor.execute(inscription, (idUtil, idCreneau))
+        connection.commit()
+        cursor.close()
+        connection.close()
