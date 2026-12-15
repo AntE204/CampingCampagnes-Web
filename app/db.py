@@ -141,7 +141,7 @@ class DB:
         cursor.execute(query, (date,))
         creneaux=cursor.fetchall()
         
-        print([animations, creneaux])
+        return [animations, creneaux]
         # - récupérer les animations où la date est >= à la date passée en paramètre (table creneau)
         # - si 2 lignes ont la même dans dans la table creneau, alors on considère que c'est un seul créneau (faire un select distinct ?)
         # PARAMETRES
@@ -158,7 +158,6 @@ class DB:
         # 7ème élément d'une animation : somme des inscrits à une animation (table inscrit)
         # 8ème élément d'une animation : places_max (table animation)
         # 9ème élément d'une animation : date (table animation)
-        ...
 
     @staticmethod
     def getCreneauxInscrit(id: int, date: str):

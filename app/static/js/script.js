@@ -56,3 +56,19 @@
     });
   });
 })();
+
+let deplier_toggle = false;
+function plier_deplier() {
+  deplier_toggle = !deplier_toggle;
+
+  document.querySelectorAll(".acc-item").forEach((accordion) => {
+    if (deplier_toggle) {
+      accordion.classList.add("is-open");
+      accordion.setAttribute("open", "");
+    }
+    else {
+      accordion.classList.remove("is-open");
+      accordion.removeAttribute("open");
+    }
+  });
+}
