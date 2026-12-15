@@ -124,19 +124,25 @@ class DB:
         return True
 
     @staticmethod
-    def listerCreneaux(date: str) -> list[tuple[str, str, int, str | None, str | None, str | None, int, int, str]]:
+    def listerCreneaux(id:int, date: str) -> list[tuple[str, str, int, str | None, str | None, str | None, int, int, str]]:
         connection: Base = DB.get_db()
         cursor = connection.cursor(dictionary=True)
         cursor.execute("SELECT * FROM animation")
         animations=cursor.fetchall()
         query = """
             SELECT creneau.*, 
-                    (SELECT COUNT(*) FROM inscription WHERE inscription.id_creneau = creneau.id) AS nb_inscriptions
+                    (SELECT COUNT(*) FROM inscription WHERE inscription.id_creneau = creneau.id) AS nb_inscriptions,
+                    EXISTS (
+                SELECT 1
+                FROM inscription
+                WHERE inscription.id_creneau = creneau.id
+                AND inscription.id_utilisateur = %s
+            ) AS est_inscrit
             FROM creneau 
             INNER JOIN animation ON creneau.id_animation = animation.id 
             WHERE creneau.date >= %s
             """
-        cursor.execute(query, (date,))
+        cursor.execute(query, (id, date,))
         creneaux=cursor.fetchall()
 
         for creneau in creneaux:

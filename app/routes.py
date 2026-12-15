@@ -243,7 +243,7 @@ def suppression_compte(token: str):
 @app.route("/animations", methods=["GET", "POST"])
 def animations():
     date = get_current_datetime()
-    animations, creneaux = DB.listerCreneaux(date)
+    animations, creneaux = DB.listerCreneaux(session["id"],date)
     logged = is_logged(session)
     animateur = is_animateur(session)
     return render_template("animations.html", animations=animations, creneaux=creneaux, is_logged=logged, is_animateur=animateur)

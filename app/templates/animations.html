@@ -6,6 +6,15 @@
 
     <div id="accordions-ctn">
         {% for animation in animations %}
+    {% set ns = namespace(a_des_creneaux=false) %}
+
+    {% for creneau in creneaux %}
+        {% if creneau.id_animation == animation.id %}
+            {% set ns.a_des_creneaux = true %}
+        {% endif %}
+    {% endfor %}
+
+        
         <div class="accordion-group">
             <details class="acc-item">
                 <summary>
@@ -28,17 +37,46 @@
                                         {{creneau.nb_inscriptions}} / {{animation.places_max}}
                                     </div>
                                     {% if is_logged and not is_animateur%}
-                                        {% if animation.places_max > creneau.nb_inscriptions %}
-                                            <form class="form-inscription-creneau" action="./inscription_creneau/{{ creneau.id }}" method="POST">
-                                                <button class="btn-inscription-creneau btn btn-primary">S'inscrire</button>
-                                            </form>
-                                        {% else %}
-                                            <div style="color: red" >🛑 Plus de place à ce créneau</div>
+                                        {% if is_logged and not is_animateur %}
+
+                                            {% if creneau.est_inscrit %}
+
+                                                <form action="./desinscription_creneau/{{ creneau.id }}" method="POST">
+                                                    <button class="btn-inscription-creneau btn btn-danger">
+                                                        Se désinscrire
+                                                    </button>
+                                                </form>
+
+                                            {% elif animation.places_max > creneau.nb_inscriptions %}
+
+                                                <form class="form-inscription-creneau"
+                                                    action="./inscription_creneau/{{ creneau.id }}"
+                                                    method="POST">
+
+                                                    <button class="btn-inscription-creneau btn btn-primary">
+                                                        S'inscrire
+                                                    </button>
+
+                                                </form>
+
+                                            {% else %}
+
+                                                <div style="color: red">
+                                                    🛑 Plus de place à ce créneau
+                                                </div>
+
+                                            {% endif %}
+
                                         {% endif %}
+
                                     {% endif %}
                                 </div>
                             {% endif %}
                         {% endfor %}
+                        {% if not ns.a_des_creneaux %}
+    <p>Aucun créneau disponible pour cette animation.</p>
+{% endif %}
+
                     </div>
                 </div>
             </details>
