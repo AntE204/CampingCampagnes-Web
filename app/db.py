@@ -125,8 +125,6 @@ class DB:
 
     @staticmethod
     def listerCreneaux(date: str) -> list[tuple[str, str, int, str | None, str | None, str | None, int, int, str]]:
-        # TODO
-
         connection: Base = DB.get_db()
         cursor = connection.cursor(dictionary=True)
         cursor.execute("SELECT * FROM animation")
@@ -140,24 +138,14 @@ class DB:
             """
         cursor.execute(query, (date,))
         creneaux=cursor.fetchall()
+
+        for creneau in creneaux:
+            creneau["date"] = format_date(creneau["date"].isoformat().replace("T", " "), "verbose")
+
+        for animation in animations:
+            animation["duree"] = format_minutes(animation["duree"])
         
         return [animations, creneaux]
-        # - récupérer les animations où la date est >= à la date passée en paramètre (table creneau)
-        # - si 2 lignes ont la même dans dans la table creneau, alors on considère que c'est un seul créneau (faire un select distinct ?)
-        # PARAMETRES
-        # - "date" est la date au format SQL
-        # RETURN
-        # - une liste d'animations, chaque animation est une liste elle-même
-        # - faire des inner join pour récup les tables nécessaires
-        # 1er élément d'une animation : libelle (table animation) 
-        # 2ème élément d'une animation : description (table animation)
-        # 3ème élément d'une animation : duree (table animation)
-        # 4ème élément d'une animation : image (table animation)
-        # 5ème élément d'une animation : image2 (table animation)
-        # 6ème élément d'une animation : image3 (table animation)
-        # 7ème élément d'une animation : somme des inscrits à une animation (table inscrit)
-        # 8ème élément d'une animation : places_max (table animation)
-        # 9ème élément d'une animation : date (table animation)
 
     @staticmethod
     def getCreneauxInscrit(id: int, date: str):

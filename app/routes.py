@@ -227,7 +227,7 @@ def suppression_compte(token: str):
         return redirect(url_for("connexion"))
     
     if is_animateur(session):
-        return redirect("index")
+        return redirect(url_for("index"))
 
     res = DB.supprimerCompte(session["id"], token)
 
@@ -246,7 +246,6 @@ def animations():
     animations, creneaux = DB.listerCreneaux(date)
     logged = is_logged(session)
     animateur = is_animateur(session)
-    # TODO pouvoir s'inscrire uniquement si logged et pas animateur
     return render_template("animations.html", animations=animations, creneaux=creneaux, is_logged=logged, is_animateur=animateur)
 
 @app.route("/agenda")
@@ -262,10 +261,27 @@ def agenda():
     print(creneaux)
     return render_template("agenda.html", creneaux=creneaux, is_logged=True, is_animateur=False)
 
-@app.route("/desinscription/<int:creneau_id>", methods=["POST"])
-def desinscription(creneau_id: int):
+@app.route("/inscription_creneau/<int:creneau_id>", methods=["POST"])
+def inscription_creneau(creneau_id: int):
+    if not is_logged(session):
+        return redirect(url_for("index"))
+
+    if is_animateur(session):
+        return redirect(url_for("index"))
+
+    DB.inscriptionCreneau(session["id"], creneau_id)
+    return redirect(url_for("animations"))
+
+@app.route("/desinscription_creneau/<int:creneau_id>", methods=["POST"])
+def desinscription_creneau(creneau_id: int):
+    if not is_logged(session):
+        return redirect(url_for("index"))
+
+    if is_animateur(session):
+        return redirect(url_for("index"))
+
     DB.desinscriptionCreneau(session["id"], creneau_id)
-    return redirect(url_for("agenda"))
+    return redirect(url_for(request.endpoint, **request.view_args))
 
 @app.route("/planning", methods=["GET", "POST"])
 def planning():

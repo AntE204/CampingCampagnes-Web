@@ -218,6 +218,39 @@ th {
 }
 
 .imagesAnims{
-    width: 400px;
-    height: auto;
+    width: 300px;
+    height: 300px;
+    object-fit: cover;
+    object-position: center;
+    
+    border-radius: 1rem;
+    box-shadow: 0 0 4px black;
+    padding: 10px;
+}
+
+#accordions-ctn {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.accordion-images-ctn {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    margin-bottom: 1rem;
+}
+
+#btn-deplier {
+    margin-bottom: 1rem;
+}
+
+.btn-inscription-creneau {
+    padding: 2px 12px;
+}
+
+.form-inscription-creneau {
+    display: flex;
+    align-items: center;
+    margin-bottom: 4px;
 }
