@@ -258,7 +258,6 @@ def agenda():
 
     date = get_current_datetime()
     creneaux = DB.getCreneauxInscrit(session["id"], date)
-    print(creneaux)
     return render_template("agenda.html", creneaux=creneaux, is_logged=True, is_animateur=False)
 
 @app.route("/inscription_creneau/<int:creneau_id>", methods=["POST"])

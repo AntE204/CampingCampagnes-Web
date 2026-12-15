@@ -130,7 +130,7 @@ class DB:
         cursor.execute("SELECT * FROM animation")
         animations=cursor.fetchall()
         query = """
-            SELECT *, 
+            SELECT creneau.*, 
                     (SELECT COUNT(*) FROM inscription WHERE inscription.id_creneau = creneau.id) AS nb_inscriptions
             FROM creneau 
             INNER JOIN animation ON creneau.id_animation = animation.id 
@@ -244,7 +244,7 @@ class DB:
     def inscriptionCreneau(idUtil: int, idCreneau: int):
         connection: Base = DB.get_db()
         cursor=connection.cursor(dictionary=True)
-        inscription="INSERT INTO inscription (id_creneau, id_utilisateur) VALUES (%s, %s)"
+        inscription="INSERT INTO inscription (id_utilisateur, id_creneau) VALUES (%s, %s)"
         cursor.execute(inscription, (idUtil, idCreneau))
         connection.commit()
         cursor.close()
